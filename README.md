@@ -12,6 +12,46 @@ The `opening` scene is compiled into `src/scene.c`. Each simulation emits one li
 
 On QNX, `src/engine_qnx.c` arms a one-shot `CLOCK_MONOTONIC` timer with `TIMER_ABSTIME` and receives `SIGEV_PULSE` expirations on a native QNX channel. Go and Status use native `MsgSend`/`MsgReceive`/`MsgReply` on the local `cuekeeper` service. The terminal controller holds no scene state. [QNX timer API](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html) · [QNX local service API](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/n/name_attach.html)
 
+## First look on Linux or WSL
+
+Run `make portable` to build both programs. For a quick look without a socket or a running engine, read this **prerecorded Linux sample** from a completed smoke test. It shows what `cuekeeperctl status` returns after reconnecting.
+
+```text
+scene=opening state=complete duration_ms=30000 history_count=3
+cue=lx-1 scheduled_ms=5000 actual_ms=5000.099 lateness_ms=0.099
+cue=snd-1 scheduled_ms=15000 actual_ms=15000.253 lateness_ms=0.253
+cue=cap-1 scheduled_ms=25000 actual_ms=25000.136 lateness_ms=0.136
+```
+
+Actual times vary with host load. To record your own run, [run the Linux smoke test](#run-the-linux-smoke-test) where local Unix datagram sockets are allowed. QNX timing requires a separate target run.
+
+### Try the Linux demo
+
+Open two Bash terminals in the CueKeeper directory. In **terminal 1**, build and start the engine with a private socket.
+
+```bash
+make portable && (
+    run_dir=$(mktemp -d) || exit 1
+    export CUEKEEPER_SOCKET="$run_dir/engine.sock"
+    close_demo() {
+        if [ -S "$CUEKEEPER_SOCKET" ]; then unlink "$CUEKEEPER_SOCKET"; fi
+        rmdir "$run_dir"
+    }
+    trap close_demo EXIT
+    printf 'export CUEKEEPER_SOCKET=%q\n' "$CUEKEEPER_SOCKET"
+    ./build/linux/cuekeeper-engine
+)
+```
+
+Wait for `READY`. Copy the printed `export CUEKEEPER_SOCKET=...` line into **terminal 2** and run it so both programs use the same socket. Then run these commands in terminal 2.
+
+```bash
+./build/linux/cuekeeperctl go
+./build/linux/cuekeeperctl status
+```
+
+Expect `state=active`. After 30 seconds, run `./build/linux/cuekeeperctl status` again. Compare the three cues with the sample above. Press Ctrl+C in terminal 1 to stop the engine and clean up its socket. Repeat the export step whenever you restart the engine.
+
 ## Build and boot QNX
 
 Target **QNX OS 8.0 on x86-64 QEMU**. Build with **QNX SDP 8.0 `qcc -Vgcc_ntox86_64`**, using the GCC version supplied by the installed SDP. The example uses an x86-64 Ubuntu development host with QEMU, GNU Make, and OpenSSH. Obtain a QNX Everywhere license and install the x86-64 QNX SDP 8.0 and virtual target tooling through QNX Software Center. The commands assume the SDK is installed at `~/qnx800`. [QNX Everywhere license](https://www.qnx.com/getqnx) · [QNX installation guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html) · [qcc reference](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/q/qcc.html)
@@ -70,7 +110,7 @@ Save the QNX guest's `uname -a`, host `qcc --version` and `qemu-system-x86_64 --
 
 ## Run the Linux smoke test
 
-From the CueKeeper directory on Linux or WSL, run `make test`. This builds a Linux adapter that uses a monotonic `timerfd` and local Unix datagram IPC, then runs the same shell test against the shared timeline and CLI. The shell test chooses its own socket. For a manual Linux run, set `CUEKEEPER_SOCKET` to a socket pathname in a private temporary directory in both terminals, and use the executables under `build/linux` after `make portable`.
+From the CueKeeper directory on Linux or WSL, run `make test`. This builds a Linux adapter that uses a monotonic `timerfd` and local Unix datagram IPC, then runs the same shell test against the shared timeline and CLI. The shell test chooses its own socket.
 
 **Milestone verification.** The smoke test passed on x86-64 Kali Linux under WSL2 with GCC 16.2.0 and GNU Make 4.4.1. In one Linux run, measured lateness was 0.069 ms for `lx-1`, 0.101 ms for `snd-1`, and 0.113 ms for `cap-1`.
 
