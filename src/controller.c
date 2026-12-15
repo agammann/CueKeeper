@@ -24,16 +24,21 @@ static int open_engine(void)
     }
     int client = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     if (client == -1) {
+        ck_linux_socket_hint();
         return -1;
     }
 
     /* Linux autobinds a unique reply address when only the family is supplied. */
     struct sockaddr_un local = {.sun_family = AF_UNIX};
     struct timeval timeout = {.tv_sec = 2};
-    if (bind(client, (struct sockaddr *)&local, sizeof(local.sun_family)) == -1 ||
+    int bound = bind(client, (struct sockaddr *)&local, sizeof(local.sun_family));
+    if (bound == -1 ||
         setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1 ||
         connect(client, (struct sockaddr *)&address, sizeof(address)) == -1) {
         int saved_errno = errno;
+        if (bound == -1) {
+            ck_linux_socket_hint();
+        }
         close(client);
         errno = saved_errno;
         return -1;

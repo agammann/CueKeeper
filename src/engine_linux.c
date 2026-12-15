@@ -113,12 +113,14 @@ int main(void)
     }
     int server = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     if (server == -1) {
+        ck_linux_socket_hint();
         perror("socket");
         close(timer);
         return EXIT_FAILURE;
     }
     umask(0077);
     if (bind(server, (struct sockaddr *)&address, sizeof(address)) == -1) {
+        ck_linux_socket_hint();
         perror("bind CUEKEEPER_SOCKET");
     } else {
         printf("READY\t%s\n", CK_SERVICE);

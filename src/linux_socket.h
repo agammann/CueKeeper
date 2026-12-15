@@ -2,10 +2,21 @@
 #define LINUX_SOCKET_H
 
 #include <errno.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+
+static inline void ck_linux_socket_hint(void)
+{
+    int saved_errno = errno;
+    if (saved_errno == EACCES || saved_errno == EPERM) {
+        fputs("Follow the prerecorded Linux trace at "
+              "https://github.com/agammann/CueKeeper#prerecorded-linux-trace\n", stderr);
+        errno = saved_errno;
+    }
+}
 
 static inline int ck_linux_socket_address(struct sockaddr_un *address)
 {
