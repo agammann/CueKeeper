@@ -14,16 +14,32 @@ On QNX, `src/engine_qnx.c` arms a one-shot `CLOCK_MONOTONIC` timer with `TIMER_A
 
 ## First look on Linux or WSL
 
-Run `make portable` to build both programs. For a quick look without a socket or a running engine, read this **prerecorded Linux sample** from a completed smoke test. It shows what `cuekeeperctl status` returns after reconnecting.
+### Prerecorded Linux trace
+
+If local sockets are blocked, follow this run of the [two-terminal demo](#try-the-linux-demo) at commit `d20e1cd` on x86-64 Linux (GCC 14.2.0, `make portable`). The times below are specific to this run. QNX timing requires a separate target run.
+
+**Terminal 2** — `cuekeeperctl go` returned immediately, before the first cue.
+
+```text
+scene=opening state=active duration_ms=30000 history_count=0
+```
+
+**Terminal 1** — the engine printed these lines after `READY`, even though the controller had exited.
+
+```text
+dispatch cue=lx-1 output=lighting value=Stage to blue
+dispatch cue=snd-1 output=sound value=Play opening chime
+dispatch cue=cap-1 output=caption value=Welcome to the show.
+```
+
+**Terminal 2** — `cuekeeperctl status` reconnected after 30 seconds and returned the completed history.
 
 ```text
 scene=opening state=complete duration_ms=30000 history_count=3
-cue=lx-1 scheduled_ms=5000 actual_ms=5000.099 lateness_ms=0.099
-cue=snd-1 scheduled_ms=15000 actual_ms=15000.253 lateness_ms=0.253
-cue=cap-1 scheduled_ms=25000 actual_ms=25000.136 lateness_ms=0.136
+cue=lx-1 scheduled_ms=5000 actual_ms=5000.084 lateness_ms=0.084
+cue=snd-1 scheduled_ms=15000 actual_ms=15000.112 lateness_ms=0.112
+cue=cap-1 scheduled_ms=25000 actual_ms=25000.180 lateness_ms=0.180
 ```
-
-Actual times vary with host load. To record your own run, [run the Linux smoke test](#run-the-linux-smoke-test) where local Unix datagram sockets are allowed. QNX timing requires a separate target run.
 
 ### Try the Linux demo
 
@@ -50,7 +66,7 @@ Wait for `READY`. Copy the printed `export CUEKEEPER_SOCKET=...` line into **ter
 ./build/linux/cuekeeperctl status
 ```
 
-Expect `state=active`. After 30 seconds, run `./build/linux/cuekeeperctl status` again. Compare the three cues with the sample above. Press Ctrl+C in terminal 1 to stop the engine and clean up its socket. Repeat the export step whenever you restart the engine.
+Expect `state=active`. After 30 seconds, run `./build/linux/cuekeeperctl status` again. Compare the three cues with the trace above. Press Ctrl+C in terminal 1 to stop the engine and clean up its socket. Repeat the export step whenever you restart the engine. For an automated check, [run the Linux smoke test](#run-the-linux-smoke-test).
 
 ## Build and boot QNX
 
