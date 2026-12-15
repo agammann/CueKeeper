@@ -43,6 +43,8 @@ cue=cap-1 scheduled_ms=25000 actual_ms=25000.180 lateness_ms=0.180
 
 ### Try the Linux demo
 
+Linux or WSL must allow both programs to create and bind local Unix datagram sockets. If socket access is denied before `READY`, stop here and follow the [prerecorded Linux trace](#prerecorded-linux-trace) to see all three cues and the final status.
+
 Open two Bash terminals in the CueKeeper directory. In **terminal 1**, build and start the engine with a private socket.
 
 ```bash
