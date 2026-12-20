@@ -100,7 +100,11 @@ static int command(int engine, const char *line)
         return 1;
     }
     if (reply.result == CK_RESULT_ACTIVE) {
-        fprintf(stderr, "scene is already active\n");
+        if (!reply.history_count && reply.remaining_ms && reply.remaining_ms <= CK_SCENE_DURATION_MS) {
+            fprintf(stderr, "scene is already active, remaining_ms=%u\n", (unsigned)reply.remaining_ms);
+        } else {
+            fprintf(stderr, "scene is already active\n");
+        }
         return 2;
     }
     if (reply.result != CK_RESULT_OK) {

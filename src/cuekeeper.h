@@ -37,7 +37,11 @@ typedef struct {
     uint32_t result;
     uint32_t state;
     uint32_t history_count;
-    CkCueRecord history[CK_CUE_COUNT];
+    /* A rejected Go can use the empty history payload without growing the wire reply. */
+    union {
+        CkCueRecord history[CK_CUE_COUNT];
+        uint32_t remaining_ms;
+    };
 } CkReply;
 
 typedef struct {

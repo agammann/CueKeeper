@@ -137,7 +137,7 @@ drive_controller() {
     busy_status=$?
     [ "$busy_status" -eq 2 ] || return 1
     case "$(cat "$tmpdir/busy.err")" in
-        *'scene is already active'*) ;;
+        'scene is already active, remaining_ms='[1-9]*) ;;
         *) return 1 ;;
     esac
 

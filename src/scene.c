@@ -88,5 +88,16 @@ void ck_scene_snapshot(const CkScene *scene, uint32_t result, CkReply *reply)
                        .result = result,
                        .state = scene->state,
                        .history_count = scene->history_count};
+    if (result == CK_RESULT_ACTIVE) {
+        reply->history_count = 0;
+        int64_t now;
+        if (ck_now_ns(&now) == 0) {
+            int64_t left = CK_SCENE_DURATION_MS * CK_NSEC_PER_MSEC - (now - scene->start_ns);
+            if (left > 0) {
+                reply->remaining_ms = (uint32_t)((left + CK_NSEC_PER_MSEC - 1) / CK_NSEC_PER_MSEC);
+            }
+        }
+        return;
+    }
     memcpy(reply->history, scene->history, scene->history_count * sizeof(CkCueRecord));
 }
