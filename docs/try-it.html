@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>CueKeeper · Opening scene</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcb70;--line:#343c4b;--dim:#acb7ca;--mono:'Courier New',monospace}
+body{background:#0d1119;color:#f4f5f9;margin:0;font:17px/1.45 Arial,sans-serif}
+header,main,footer{width:min(1090px,92%);margin:auto}
+header,.line,.brand,nav,.buttons,.key,.timing,footer{display:flex;align-items:center;gap:12px}
+header,footer,.line{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:bold;letter-spacing:-.8px}
+.brand svg{width:30px;fill:var(--gold)}
+a{color:inherit;text-underline-offset:4px}
+button{font:bold 16px Arial;color:inherit;padding:11px 18px;border:1px solid #515e73;background:#222b3b;border-radius:6px;cursor:pointer;min-height:44px}
+button:hover:enabled,a:hover{color:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+button:disabled{cursor:default;background:#141923;color:#8590a4;border-color:#303948}
+h1,h2,p{margin:0}
+h1{font:normal 48px Georgia,serif;letter-spacing:-1.5px}
+h2{font-size:20px;letter-spacing:-.4px}
+.title{margin:34px 0 22px}
+.label,#state,.id,.tag{font:bold 14px/1.4 var(--mono);letter-spacing:1.4px;text-transform:uppercase}
+.label,.id,.sub,footer{color:var(--dim)}
+#state,.tag{color:var(--gold)}
+#state{border:1px solid #83663c;padding:5px 10px;border-radius:4px}
+.desk{display:grid;grid-template-columns:1.44fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#161c27}
+.stage{position:relative;isolation:isolate;background:linear-gradient(#070912 55%,#171e31);display:grid;align-content:space-between;min-height:319px;padding:24px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#lights{display:none}
+.blue #lights{display:block}
+#caption{text-align:center;font:italic 28px Georgia,serif;text-shadow:0 2px 6px #000;margin:26px 0}
+.key{justify-content:center;gap:24px;color:#adb6c7;font:15px var(--mono)}
+.key span:before,#link:before{content:"";display:inline-block;width:8px;height:8px;background:#667286;margin-right:8px;border-radius:100%}
+.key .on,#link.connected{color:white}
+.key .on:before,#link.connected:before{background:#91ddc6;box-shadow:0 0 10px #91ddc680}
+.clock{text-shadow:0 1px 6px #05070e;font:bold 52px/1 var(--mono);letter-spacing:-3px}
+.clock small{font-size:18px;letter-spacing:0;color:#e0e7f5}
+.panel{padding:25px 28px;display:flex;flex-direction:column;gap:16px}
+#link{font-size:15px;color:var(--gold)}
+.buttons button{flex:1;padding:10px 5px}
+#go{flex:1.2}
+#status{flex:.7}
+#go:enabled,#next:enabled{color:#17140f;background:var(--gold);border-color:var(--gold)}
+#go:hover:enabled,#next:hover:enabled{background:#ffe2ad}
+#feedback{font-size:16px;min-height:3em;color:#e1e5ed}
+.timing{border-top:1px solid var(--line);padding-top:17px;flex-wrap:wrap}
+#skips{display:flex;gap:7px;flex:1}
+#skips button{padding:8px 5px;flex:1;font: bold 15px var(--mono)}
+#skips button.current{color:var(--gold);border-color:var(--gold)}
+#next{min-width:130px}
+.history{margin:30px 0}
+#total{font:16px var(--mono);color:var(--gold)}
+#sheet{margin:12px 0}
+.cue{display:grid;grid-template-columns:90px 105px minmax(120px,1fr) 140px 150px;align-items:center;border-top:1px solid var(--line);padding:15px 0;gap:12px}
+.cue time{font:bold 19px var(--mono)}
+.id{text-transform:none;letter-spacing:0;color:#c2cee4;font-size:16px}
+.output{font:15px var(--mono);color:var(--dim)}
+.dispatch{text-align:right;color:var(--dim);font-size:15px}
+.sent{color:#91ddc6}
+.sub,footer{font-size:15px}
+#snapshot{font:15px/1.5 var(--mono);overflow-wrap:anywhere;color:#b9c8df}
+footer{border-top:1px solid var(--line);padding:20px 0;flex-wrap:wrap}
+@media(max-width:860px){
+ header,main,footer{max-width:610px}
+ .desk{grid-template-columns:1fr}.stage{min-height:215px;padding:15px}
+ .panel{padding:17px;gap:12px}
+ .cue{grid-template-columns:70px 1fr 120px;gap:5px}
+ .output{display:none}.value{grid-column:2/4;grid-row:2}.dispatch{grid-row:1;grid-column:3}
+ .title{margin:18px 0 14px}h1{font-size:38px}
+}
+@media(max-width:540px){
+ header{padding:14px 0}.brand{font-size:20px;gap:6px}.brand svg{width:23px}
+ nav{gap:10px;font-size:15px}button{padding:9px 11px}
+ .title{margin:15px 0}h1{font-size:33px}.label,#state{letter-spacing:.7px}
+ .clock{font-size:39px}.clock small{font-size:15px}
+ .stage{min-height:190px}.key{gap:13px;font-size:14px}
+ #caption{font-size:22px;margin:21px 0}
+ .timing{padding-top:12px;gap:9px}.buttons{gap:8px}
+ .panel{padding:14px;gap:11px}.history{margin:22px 0}
+ #sheet{margin:8px 0}.cue{padding:10px 0}.cue time{font-size:17px}
+ #link{font-size:14px}#feedback{min-height:0}
+}
+@media(max-width:360px){.brand svg{display:none}.key{gap:7px}.key span:before{margin-right:4px}.line{gap:6px}#next{min-width:0}h2{font-size:18px}}
+</style>
+<header>
+ <div class="brand"><svg viewBox="0 0 31 28" aria-hidden="true"><path d="M0 0h6v28H0zm12 0h6v15h-6zm12 0h6v22h-6z"/></svg>CueKeeper</div>
+ <nav><a href="https://github.com/agammann/CueKeeper">GitHub</a><button id="reset">Reset</button></nav>
+</header>
+<main>
+ <div class="line title">
+  <div><div class="label">Virtual show console</div><h1>Opening scene</h1></div>
+  <span id="state"></span>
+ </div>
+ <section class="desk" aria-label="Scene controls">
+  <div class="stage" id="stage">
+   <svg viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+     <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#9bcaff" stop-opacity=".82"/><stop offset=".45" stop-color="#367bff" stop-opacity=".42"/><stop offset="1" stop-color="#2257ff" stop-opacity=".18"/>
+     </linearGradient>
+     <radialGradient id="pool"><stop stop-color="#609bff"/><stop offset="1" stop-color="#125cff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M0 220H600M0 235H600M0 265H600M0 308H600M140 220L0 320M220 220L155 320M300 220V320M380 220L445 320M460 220L600 320" fill="none" stroke="#303c57"/>
+    <g id="lights">
+     <path d="M189 0H201L254 241H22Z M400 0H412L578 241H346Z M294 0H306L440 241H160Z" fill="url(#beam)"/>
+     <g fill="url(#pool)"><ellipse cx="142" cy="241" rx="140" ry="23"/><ellipse cx="458" cy="241" rx="140" ry="23"/><ellipse cx="300" cy="241" rx="165" ry="28"/></g>
+    </g>
+   </svg>
+   <div class="clock"><span id="elapsed"></span><small> / 00:30</small></div>
+   <div id="caption"></div>
+   <div class="key" aria-label="Dispatched cues"><span>Lights</span><span>Chime</span><span>Caption</span></div>
+  </div>
+  <div class="panel">
+   <div class="line"><h2>Controller</h2><span id="link"></span></div>
+   <div class="buttons">
+    <button id="go">Go</button><button id="connection">Disconnect</button><button id="status">Status</button>
+   </div>
+   <p role="status" id="feedback"></p>
+   <div class="line timing"><span class="label">Manual clock</span><button id="next">Next cue</button></div>
+   <div class="line"><span class="sub">Skip to</span><div id="skips"></div></div>
+  </div>
+ </section>
+ <section class="history">
+  <div class="line"><h2>Engine cue history</h2><span id="total"></span></div>
+  <div id="sheet"></div>
+  <p id="snapshot"></p>
+ </section>
+</main>
+<footer><span>Local simulation · Scheduled times only · No audio, hardware or timing measurements</span><a href="https://github.com/agammann/CueKeeper/blob/4aeaaceaa12839e5ace68ec9b2e847f83461f2d7/src/scene.c">scene.c</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+const duration = 30000;
+// Schedule and output values from src/scene.c. Only the manual clock advances time.
+const cues = [
+  {id:"lx-1", ms:5000, output:"lighting", value:"Stage to blue"},
+  {id:"snd-1", ms:15000, output:"sound", value:"Play opening chime"},
+  {id:"cap-1", ms:25000, output:"caption", value:"Welcome to the show."}
+];
+let now, connected, records, snapshot;
+const time = ms => "00:" + String(ms / 1000).padStart(2, "0");
+const active = () => now < duration;
+function readStatus() {
+  snapshot = "Status at " + time(now) + " · " + (active() ? "active" : "complete")
+    + " · " + (records.map(c => c.id).join(", ") || "No cues dispatched");
+}
+function display(message) {
+  $("feedback").textContent = message;
+  $("state").textContent = active() ? "Active" : "Complete";
+  $("elapsed").textContent = time(now);
+  $("stage").classList.toggle("blue", records.length > 0);
+  $("caption").textContent = records.length === 3 ? cues[2].value : "";
+  $("link").textContent = connected ? "Connected" : "Disconnected";
+  $("link").classList.toggle("connected", connected);
+  $("connection").textContent = connected ? "Disconnect" : "Reconnect";
+  $("go").textContent = active() ? "Duplicate Go" : "Go";
+  $("go").disabled = $("status").disabled = !connected;
+  $("next").disabled = !active();
+  $("next").textContent = records.length === cues.length ? "Finish scene" : "Next cue";
+  $("total").textContent = records.length + " of 3 sent";
+  $("snapshot").textContent = "Last " + snapshot;
+  for (const button of $("skips").children) {
+    button.disabled = Number(button.value) <= now;
+    button.classList.toggle("current", Number(button.value) === now);
+  }
+  cues.forEach((cue, i) => {
+    const sent = i < records.length;
+    document.querySelectorAll(".key span")[i].classList.toggle("on", sent);
+    const field = $(cue.id);
+    field.classList.toggle("sent", sent);
+    field.textContent = sent ? (records[i].online ? "Sent once" : "Sent offline") : "Pending";
+  });
+}
+function advance(target) {
+  if (!active() || target <= now) return;
+  now = Math.min(duration, target);
+  const before = records.length;
+  // Like ck_scene_advance, consume each due entry once, even on a long skip.
+  while (records.length < cues.length && cues[records.length].ms <= now) {
+    records.push({...cues[records.length], online:connected});
+  }
+  const sent = records.slice(before).map(c => c.id).join(", ");
+  let message = sent ? "Engine sent " + sent + ". " : "";
+  if (!active()) message += "Scene complete. ";
+  if (!connected) message += "Controller offline. Reconnect to read history.";
+  else if (active()) message += "Use Status to read history.";
+  display(message);
+}
+$("go").onclick = () => {
+  if (active()) {
+    display("Go rejected with exit 2. Scene already active with " + (duration - now) + " ms left.");
+    return;
+  }
+  now = 0;
+  records = [];
+  readStatus();
+  display("Go accepted. Disconnect the controller, then skip to 30 s.");
+};
+$("connection").onclick = () => {
+  connected = !connected;
+  if (connected) readStatus();
+  display(connected ? "Reconnected. " + snapshot + "." :
+    active() ? "Controller exited. The engine still runs. Step or skip ahead." : "Controller exited. The engine retains all three cues.");
+};
+$("status").onclick = () => {
+  readStatus();
+  display(snapshot + ". No cues replayed.");
+};
+$("next").onclick = () => advance(cues[records.length]?.ms ?? duration);
+for (const ms of [...cues.map(c => c.ms), duration]) {
+  const skip = document.createElement("button");
+  skip.textContent = ms / 1000 + " s";
+  skip.value = ms;
+  skip.onclick = () => advance(ms);
+  $("skips").append(skip);
+}
+for (const cue of cues) {
+  const row = document.createElement("div");
+  row.className = "cue";
+  for (const [name, value] of [["time",time(cue.ms)], ["id",cue.id], ["value",cue.value], ["output",cue.output], ["dispatch",""]]) {
+    const node = document.createElement(name === "time" ? "time" : "span");
+    node.className = name;
+    node.textContent = value;
+    if (name === "dispatch") node.id = cue.id;
+    row.append(node);
+  }
+  $("sheet").append(row);
+}
+function reset() {
+  now = duration;
+  connected = true;
+  records = cues.map(c => ({...c, online:false}));
+  readStatus();
+  display("The controller exited after Go. Each cue fired once before it reconnected. Go starts a new run.");
+}
+$("reset").onclick = reset;
+reset();
+</script>
+</html>

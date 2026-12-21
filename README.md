@@ -2,6 +2,8 @@
 
 CueKeeper is a small show controller. The stage manager sends `go` to a separate C engine. In the [recorded Linux demo](#prerecorded-linux-trace), the controller exits before the first cue. When it reconnects after 30 seconds, the history shows **one light change, one chime and one caption**, each dispatched exactly once by the engine.
 
+**[Run the simulated show](https://project-demos.alx21.chatgpt.site/cuekeeper/)** · [Demo source](https://github.com/agammann/CueKeeper/blob/main/docs/try-it.html)
+
 `status` reads the current scene and cue history without advancing or replaying it. A second `go` during the 30-second scene exits with status `2`. [QNX Global Hackathon](https://qnx.devpost.com/)
 
 | Offset from Go | Cue ID | Simulated output |
