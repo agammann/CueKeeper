@@ -1,6 +1,8 @@
 # CueKeeper
 
-CueKeeper is a small show controller. The stage manager sends `go` to a separate C engine. The engine owns the scene and continues dispatching if the terminal controller exits. `status` reads the current scene and cue history without advancing or replaying it. A second `go` during the 30-second scene exits with status `2`. [QNX Global Hackathon](https://qnx.devpost.com/)
+CueKeeper is a small show controller. The stage manager sends `go` to a separate C engine. In the [recorded Linux demo](#prerecorded-linux-trace), the controller exits before the first cue. When it reconnects after 30 seconds, the history shows **one light change, one chime and one caption**, each dispatched exactly once by the engine.
+
+`status` reads the current scene and cue history without advancing or replaying it. A second `go` during the 30-second scene exits with status `2`. [QNX Global Hackathon](https://qnx.devpost.com/)
 
 | Offset from Go | Cue ID | Simulated output |
 | ---: | --- | --- |
