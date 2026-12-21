@@ -138,7 +138,12 @@ static int interactive(int engine)
             fprintf(stderr, "Command is too long.\n");
             continue;
         }
-        line[strcspn(line, "\r\n")] = '\0';
+        if (newline != NULL) {
+            if (newline > line && newline[-1] == '\r') {
+                --newline;
+            }
+            *newline = '\0';
+        }
         if (strcmp(line, "quit") == 0) {
             break;
         }

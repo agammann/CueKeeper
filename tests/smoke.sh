@@ -104,6 +104,11 @@ IFS= read -r ready <"$tmpdir/engine.out" || fail 'Engine readiness line is incom
 [ "$ready" = "$(printf 'READY\tcuekeeper')" ] || fail 'Engine readiness line is unexpected.'
 kill -0 "$engine_pid" 2>/dev/null || fail 'Engine exited after reporting readiness.'
 
+printf 'go\roops\nstatus\r\nquit\n' | run_controller 5 >"$tmpdir/initial.out" 2>"$tmpdir/session.err" ||
+    fail 'Invalid command recovery failed.'
+[ "$(cat "$tmpdir/initial.out")" = 'scene=opening state=idle duration_ms=30000 history_count=0' ] ||
+    fail 'Embedded carriage return started a scene or CRLF Status failed.'
+
 run_controller 5 status >"$tmpdir/initial.out" || fail 'Initial Status failed.'
 [ "$(cat "$tmpdir/initial.out")" = 'scene=opening state=idle duration_ms=30000 history_count=0' ] ||
     fail 'The test engine did not start with an idle scene and empty history.'
