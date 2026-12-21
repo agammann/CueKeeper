@@ -4,7 +4,7 @@ CueKeeper is a small show controller. The stage manager sends `go` to a separate
 
 **[Run the simulated show](https://project-demos.alx21.chatgpt.site/cuekeeper/)** · [Demo source](https://github.com/agammann/CueKeeper/blob/main/docs/try-it.html)
 
-`status` reads the current scene and cue history without advancing or replaying it. A second `go` during the 30-second scene exits with status `2`. [QNX Global Hackathon](https://qnx.devpost.com/)
+`status` reads the current scene and cue history without advancing or replaying it. During the 30-second scene, a second `cuekeeperctl go` exits with status `2`. In interactive mode, the controller reports the rejection and keeps accepting commands. [QNX Global Hackathon](https://qnx.devpost.com/)
 
 | Offset from Go | Cue ID | Simulated output |
 | ---: | --- | --- |
