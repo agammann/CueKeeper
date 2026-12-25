@@ -154,7 +154,7 @@ function readStatus() {
 }
 function display(message) {
   $("feedback").textContent = message;
-  $("state").textContent = active() ? "Active" : "Complete";
+  $("state").textContent = active() ? "Active" : records.length ? "Complete" : "Ready";
   $("elapsed").textContent = time(now);
   $("stage").classList.toggle("blue", records.length > 0);
   $("caption").textContent = records.length === cues.length ? cues[2].value : "";
@@ -208,7 +208,7 @@ $("connection").onclick = () => {
   connected = !connected;
   if (connected) readStatus();
   display(connected ? "Reconnected. " + snapshot + "." :
-    active() ? "Controller exited. The engine still runs. Step or skip ahead." : "Controller exited. The engine retains all three cues.");
+    active() ? "Controller exited. The engine still runs. Step or skip ahead." : "Controller exited. The engine retains " + records.length + " dispatched cues.");
 };
 $("status").onclick = () => {
   readStatus();
