@@ -92,7 +92,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;flex-wrap:wrap}
 </header>
 <main>
  <div class="line title">
-  <div><div class="label">Virtual show console</div><h1>Opening scene</h1></div>
+  <div><div class="label">Virtual show console</div><h1 id="sceneTitle">Opening scene</h1><label>Scene <select id="scene"><option value="opening">Opening</option><option value="encore">Encore · practice scene</option></select></label></div>
   <span id="state"></span>
  </div>
  <section class="desk" aria-label="Scene controls">
@@ -130,17 +130,22 @@ footer{border-top:1px solid var(--line);padding:20px 0;flex-wrap:wrap}
   <p id="snapshot"></p>
  </section>
 </main>
-<footer><span>Local simulation · Scheduled times only · No audio, hardware or timing measurements</span><a href="https://github.com/agammann/CueKeeper/blob/4aeaaceaa12839e5ace68ec9b2e847f83461f2d7/src/scene.c">scene.c</a></footer>
+<footer><span>Local simulation · Scheduled times only · Encore schedule fictional · No audio, hardware or timing measurements</span><a href="https://github.com/agammann/CueKeeper/blob/4aeaaceaa12839e5ace68ec9b2e847f83461f2d7/src/scene.c">scene.c</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const duration = 30000;
 // Schedule and output values from src/scene.c. Only the manual clock advances time.
-const cues = [
+const opening = [
   {id:"lx-1", ms:5000, output:"lighting", value:"Stage to blue"},
   {id:"snd-1", ms:15000, output:"sound", value:"Play opening chime"},
   {id:"cap-1", ms:25000, output:"caption", value:"Welcome to the show."}
 ];
-let now, connected, records, snapshot;
+const encore = [
+  {id:"lx-2", ms:3000, output:"lighting", value:"Stage to blue"},
+  {id:"snd-2", ms:12000, output:"sound", value:"Simulated closing chime"},
+  {id:"cap-2", ms:20000, output:"caption", value:"Thanks for joining us."}
+];
+let cues=opening, now, connected, records, snapshot;
 const time = ms => "00:" + String(ms / 1000).padStart(2, "0");
 const active = () => now < duration;
 function readStatus() {
@@ -152,7 +157,7 @@ function display(message) {
   $("state").textContent = active() ? "Active" : "Complete";
   $("elapsed").textContent = time(now);
   $("stage").classList.toggle("blue", records.length > 0);
-  $("caption").textContent = records.length === 3 ? cues[2].value : "";
+  $("caption").textContent = records.length === cues.length ? cues[2].value : "";
   $("link").textContent = connected ? "Connected" : "Disconnected";
   $("link").classList.toggle("connected", connected);
   $("connection").textContent = connected ? "Disconnect" : "Reconnect";
@@ -160,7 +165,7 @@ function display(message) {
   $("go").disabled = $("status").disabled = !connected;
   $("next").disabled = !active();
   $("next").textContent = records.length === cues.length ? "Finish scene" : "Next cue";
-  $("total").textContent = records.length + " of 3 sent";
+  $("total").textContent = records.length + " of " + cues.length + " sent";
   $("snapshot").textContent = "Last " + snapshot;
   for (const button of $("skips").children) {
     button.disabled = Number(button.value) <= now;
@@ -210,6 +215,8 @@ $("status").onclick = () => {
   display(snapshot + ". No cues replayed.");
 };
 $("next").onclick = () => advance(cues[records.length]?.ms ?? duration);
+function buildScene() {
+$("skips").replaceChildren(); $("sheet").replaceChildren();
 for (const ms of [...cues.map(c => c.ms), duration]) {
   const skip = document.createElement("button");
   skip.textContent = ms / 1000 + " s";
@@ -229,7 +236,16 @@ for (const cue of cues) {
   }
   $("sheet").append(row);
 }
+}
+function changeScene() {
+  cues=$("scene").value==='encore'?encore:opening;
+  $("sceneTitle").textContent=cues===opening?'Opening scene':'Encore practice scene';
+  buildScene(); now=duration; connected=true; records=[]; readStatus();
+  display('Scene selected. Start with Go; disconnect during the run to exercise recovery.');
+}
+$("scene").onchange=changeScene;
 function reset() {
+  $("scene").value='opening'; cues=opening; $("sceneTitle").textContent='Opening scene'; buildScene();
   now = duration;
   connected = true;
   records = cues.map(c => ({...c, online:false}));
